@@ -1,0 +1,642 @@
+{
+  "info": {
+    "_postman_id": "b6f0d6c2-4f3a-4e6b-9c1a-7e2d5a8f0c11",
+    "name": "ExamEase API",
+    "description": "Complete REST API collection for ExamEase - Smart Exam Preparation and Study Planner.\n\n1. Run the backend on http://localhost:8080\n2. Execute 'Auth > Register' or 'Auth > Login'. The test script stores the JWT in the {{token}} variable automatically.\n3. Execute any other request.\n\nDemo account: demo@examease.com / demo123",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const pad = n => String(n).padStart(2, '0');",
+          "const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());",
+          "const day = offset => { const d = new Date(); d.setDate(d.getDate() + offset); return iso(d); };",
+          "pm.collectionVariables.set('examDate', day(10));",
+          "pm.collectionVariables.set('examDate2', day(18));",
+          "pm.collectionVariables.set('sessionDate', day(1));",
+          "pm.collectionVariables.set('rescheduleDate', day(2));",
+          "pm.collectionVariables.set('subjectCode', 'DEMO' + String(Date.now()).slice(-5));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "token", "value": "" },
+    { "key": "subjectId", "value": "1" },
+    { "key": "examId", "value": "1" },
+    { "key": "chapterId", "value": "1" },
+    { "key": "sessionId", "value": "1" },
+    { "key": "notificationId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] },
+        "description": "Public health check."
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201/200 and token returned', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.token).to.be.a('string');",
+                  "  pm.collectionVariables.set('token', body.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Postman Student\",\n  \"email\": \"postman.student@examease.com\",\n  \"password\": \"student123\",\n  \"phone\": \"9876543210\",\n  \"college\": \"Demo College\",\n  \"course\": \"B.Tech CSE\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login succeeds with a token', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.token).to.be.a('string');",
+                  "  pm.collectionVariables.set('token', body.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@examease.com\",\n  \"password\": \"demo123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Current User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/users/profile", "host": ["{{baseUrl}}"], "path": ["users", "profile"] }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Demo Student\",\n  \"phone\": \"9876543210\",\n  \"college\": \"Demo Institute of Technology\",\n  \"course\": \"B.Tech CSE\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/users/profile", "host": ["{{baseUrl}}"], "path": ["users", "profile"] }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"demo123\",\n  \"newPassword\": \"demo1234\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/users/password", "host": ["{{baseUrl}}"], "path": ["users", "password"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Preferences",
+      "item": [
+        {
+          "name": "Get Preferences",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/preferences", "host": ["{{baseUrl}}"], "path": ["preferences"] }
+          }
+        },
+        {
+          "name": "Update Preferences",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dailyStudyHours\": 5,\n  \"weekendStudyHours\": 6,\n  \"preferredStartTime\": \"08:00\",\n  \"preferredEndTime\": \"22:00\",\n  \"sessionLengthMinutes\": 60,\n  \"breakDurationMinutes\": 15,\n  \"revisionDaysBeforeExam\": 3,\n  \"includeWeekends\": true,\n  \"reminderMinutesBefore\": 30,\n  \"notificationsEnabled\": true,\n  \"preferredStudyPeriod\": \"MORNING\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/preferences", "host": ["{{baseUrl}}"], "path": ["preferences"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Subjects",
+      "item": [
+        {
+          "name": "List Subjects",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/subjects", "host": ["{{baseUrl}}"], "path": ["subjects"] }
+          }
+        },
+        {
+          "name": "Create Subject",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Subject created', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.id).to.be.a('number');",
+                  "  pm.collectionVariables.set('subjectId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subjectName\": \"Postman Practice Subject\",\n  \"subjectCode\": \"{{subjectCode}}\",\n  \"importance\": \"HIGH\",\n  \"difficulty\": \"DIFFICULT\",\n  \"totalChapters\": 8,\n  \"completedChapters\": 2,\n  \"confidenceLevel\": 3,\n  \"expectedStudyHours\": 24\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/subjects", "host": ["{{baseUrl}}"], "path": ["subjects"] }
+          }
+        },
+        {
+          "name": "Get Subject",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/subjects/{{subjectId}}", "host": ["{{baseUrl}}"], "path": ["subjects", "{{subjectId}}"] }
+          }
+        },
+        {
+          "name": "Update Subject",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subjectName\": \"Postman Practice Subject\",\n  \"subjectCode\": \"{{subjectCode}}\",\n  \"importance\": \"HIGH\",\n  \"difficulty\": \"MODERATE\",\n  \"totalChapters\": 9,\n  \"completedChapters\": 3,\n  \"confidenceLevel\": 4,\n  \"expectedStudyHours\": 26\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/subjects/{{subjectId}}", "host": ["{{baseUrl}}"], "path": ["subjects", "{{subjectId}}"] }
+          }
+        },
+        {
+          "name": "Update Subject Progress",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"completedChapters\": 5,\n  \"confidenceLevel\": 4\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/subjects/{{subjectId}}/progress", "host": ["{{baseUrl}}"], "path": ["subjects", "{{subjectId}}", "progress"] }
+          }
+        },
+        {
+          "name": "Delete Subject",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/subjects/{{subjectId}}", "host": ["{{baseUrl}}"], "path": ["subjects", "{{subjectId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Exams",
+      "item": [
+        {
+          "name": "List Exams",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/exams", "host": ["{{baseUrl}}"], "path": ["exams"] }
+          }
+        },
+        {
+          "name": "Upcoming Exams",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/exams/upcoming", "host": ["{{baseUrl}}"], "path": ["exams", "upcoming"] }
+          }
+        },
+        {
+          "name": "Create Exam",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Exam created', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.examDate).to.eql(pm.collectionVariables.get('examDate'));",
+                  "  pm.collectionVariables.set('examId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subjectId\": {{subjectId}},\n  \"examDate\": \"{{examDate}}\",\n  \"startTime\": \"09:00\",\n  \"endTime\": \"12:00\",\n  \"venue\": \"Main Hall\",\n  \"notes\": \"Semester end examination\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/exams", "host": ["{{baseUrl}}"], "path": ["exams"] }
+          }
+        },
+        {
+          "name": "Update Exam",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subjectId\": {{subjectId}},\n  \"examDate\": \"{{examDate2}}\",\n  \"startTime\": \"10:00\",\n  \"endTime\": \"13:00\",\n  \"venue\": \"Hall B\",\n  \"notes\": \"Rescheduled by the exam cell\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/exams/{{examId}}", "host": ["{{baseUrl}}"], "path": ["exams", "{{examId}}"] }
+          }
+        },
+        {
+          "name": "Delete Exam",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/exams/{{examId}}", "host": ["{{baseUrl}}"], "path": ["exams", "{{examId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chapters",
+      "item": [
+        {
+          "name": "List Chapters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/subjects/{{subjectId}}/chapters", "host": ["{{baseUrl}}"], "path": ["subjects", "{{subjectId}}", "chapters"] }
+          }
+        },
+        {
+          "name": "Create Chapter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('chapterId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"chapterNumber\": 1,\n  \"title\": \"Sample Chapter\",\n  \"completed\": false\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/subjects/{{subjectId}}/chapters", "host": ["{{baseUrl}}"], "path": ["subjects", "{{subjectId}}", "chapters"] }
+          }
+        },
+        {
+          "name": "Toggle Chapter",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/chapters/{{chapterId}}/toggle", "host": ["{{baseUrl}}"], "path": ["chapters", "{{chapterId}}", "toggle"] }
+          }
+        },
+        {
+          "name": "Update Chapter",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"chapterNumber\": 1,\n  \"title\": \"Updated Chapter Title\",\n  \"completed\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/chapters/{{chapterId}}", "host": ["{{baseUrl}}"], "path": ["chapters", "{{chapterId}}"] }
+          }
+        },
+        {
+          "name": "Delete Chapter",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/chapters/{{chapterId}}", "host": ["{{baseUrl}}"], "path": ["chapters", "{{chapterId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timetable",
+      "item": [
+        {
+          "name": "Generate Timetable",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"includeToday\": true,\n  \"replaceExisting\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/timetable/generate", "host": ["{{baseUrl}}"], "path": ["timetable", "generate"] }
+          }
+        },
+        {
+          "name": "Daily Plan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/timetable/daily", "host": ["{{baseUrl}}"], "path": ["timetable", "daily"] }
+          }
+        },
+        {
+          "name": "Daily Plan For Date",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/timetable/daily?date={{sessionDate}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["timetable", "daily"],
+              "query": [{ "key": "date", "value": "{{sessionDate}}" }]
+            }
+          }
+        },
+        {
+          "name": "Weekly Plan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/timetable/weekly", "host": ["{{baseUrl}}"], "path": ["timetable", "weekly"] }
+          }
+        },
+        {
+          "name": "Rebalance Plan",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/timetable/rebalance", "host": ["{{baseUrl}}"], "path": ["timetable", "rebalance"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sessions",
+      "item": [
+        {
+          "name": "Complete Session",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/sessions/{{sessionId}}/complete", "host": ["{{baseUrl}}"], "path": ["sessions", "{{sessionId}}", "complete"] }
+          }
+        },
+        {
+          "name": "Skip Session",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/sessions/{{sessionId}}/skip", "host": ["{{baseUrl}}"], "path": ["sessions", "{{sessionId}}", "skip"] }
+          }
+        },
+        {
+          "name": "Reschedule Session",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newDate\": \"{{rescheduleDate}}\",\n  \"newStartTime\": \"18:00\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/sessions/{{sessionId}}/reschedule", "host": ["{{baseUrl}}"], "path": ["sessions", "{{sessionId}}", "reschedule"] }
+          }
+        },
+        {
+          "name": "Add Personal Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('sessionId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subjectId\": {{subjectId}},\n  \"sessionDate\": \"{{sessionDate}}\",\n  \"startTime\": \"19:00\",\n  \"durationMinutes\": 45,\n  \"notes\": \"Revise weak topics\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/sessions/personal", "host": ["{{baseUrl}}"], "path": ["sessions", "personal"] }
+          }
+        },
+        {
+          "name": "Delete Session",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/sessions/{{sessionId}}", "host": ["{{baseUrl}}"], "path": ["sessions", "{{sessionId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/dashboard", "host": ["{{baseUrl}}"], "path": ["dashboard"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Progress",
+      "item": [
+        {
+          "name": "Get Progress",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/progress", "host": ["{{baseUrl}}"], "path": ["progress"] }
+          }
+        },
+        {
+          "name": "Log Study Progress",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subjectId\": {{subjectId}},\n  \"progressDate\": \"{{sessionDate}}\",\n  \"hoursStudied\": 2.0,\n  \"chaptersCompleted\": 1,\n  \"notes\": \"Postman progress entry\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/progress/log", "host": ["{{baseUrl}}"], "path": ["progress", "log"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recommendations",
+      "item": [
+        {
+          "name": "Get Recommendations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/recommendations", "host": ["{{baseUrl}}"], "path": ["recommendations"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "List Notifications",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.items && body.items.length > 0) {",
+                  "  pm.collectionVariables.set('notificationId', body.items[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/notifications", "host": ["{{baseUrl}}"], "path": ["notifications"] }
+          }
+        },
+        {
+          "name": "Mark Notification Read",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/notifications/{{notificationId}}/read", "host": ["{{baseUrl}}"], "path": ["notifications", "{{notificationId}}", "read"] }
+          }
+        },
+        {
+          "name": "Mark All Read",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/notifications/read-all", "host": ["{{baseUrl}}"], "path": ["notifications", "read-all"] }
+          }
+        },
+        {
+          "name": "Delete Notification",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/notifications/{{notificationId}}", "host": ["{{baseUrl}}"], "path": ["notifications", "{{notificationId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "PDF",
+      "item": [
+        {
+          "name": "Daily Timetable PDF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/pdf/daily", "host": ["{{baseUrl}}"], "path": ["pdf", "daily"] },
+            "description": "Download today's timetable as a PDF."
+          }
+        },
+        {
+          "name": "Full Timetable PDF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/pdf/full", "host": ["{{baseUrl}}"], "path": ["pdf", "full"] }
+          }
+        }
+      ]
+    }
+  ]
+}
