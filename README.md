@@ -141,7 +141,7 @@ The backend reads environment variables with safe local defaults:
 | `SERVER_PORT` | `8080` | Backend port |
 | `JWT_SECRET` | built-in development secret | JWT signing key, 32+ chars |
 | `JWT_EXPIRATION_MS` | `86400000` | Token lifetime (24 hours) |
-| `CORS_ORIGINS` | `http://localhost:5173,...` | Allowed frontend origins |
+| `CORS_ORIGINS` | `http://localhost:5173,...,https://*.trycloudflare.com` | Allowed origins or wildcard patterns (comma separated) |
 
 If your MySQL password is not `root`, set it before starting (CMD):
 
@@ -356,7 +356,7 @@ The project was also tested through the running React app: login, dashboard, all
 | Port 8080 already in use | Stop the other process or set `SERVER_PORT=8081` and update the Vite proxy |
 | Frontend shows network errors | Confirm the backend is running on port 8080 |
 | `npm install` warnings | Warnings are fine; only errors stop the build |
-| CORS error | Add your frontend origin to `CORS_ORIGINS` |
+| 403 on register/login from a tunnel | Add the tunnel domain pattern to `CORS_ORIGINS`, e.g. `https://*.trycloudflare.com` |
 | Regenerating deletes my plan | Only future generated `PLANNED` sessions are replaced; completed sessions and personal sessions are kept |
 | MySQL reserved word error on `generated` | Re-run the current `schema.sql`; the column is now `auto_generated` |
 
