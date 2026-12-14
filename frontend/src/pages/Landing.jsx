@@ -118,7 +118,7 @@ export default function Landing() {
             <div className="preview-body">
               <div className="preview-head">
                 <div>
-                  <small>Good evening, Ishwari</small>
+                  <small>Good evening, Student</small>
                   <strong>4 exams. 23 days. One clear plan.</strong>
                 </div>
                 <span className="preview-pill">On track</span>

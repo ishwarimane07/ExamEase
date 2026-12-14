@@ -99,7 +99,7 @@ No Python, Django, Firebase or alternative backend is used.
 ### Option B - Command line (Windows CMD)
 
 ```cmd
-cd "C:\Users\ishwari vijay mane\OneDrive\Documents\Default Project\ExamEase"
+cd "path\to\ExamEase"
 "C:\Program Files\MySQL\MySQL Server 9.6\bin\mysql.exe" -u root -p < database\schema.sql
 "C:\Program Files\MySQL\MySQL Server 9.6\bin\mysql.exe" -u root -p examease_db < database\sample_data.sql
 ```
@@ -164,7 +164,7 @@ $env:DB_PASSWORD="your_mysql_password"
 ### Terminal 1 - backend
 
 ```cmd
-cd "C:\Users\ishwari vijay mane\OneDrive\Documents\Default Project\ExamEase\backend"
+cd "path\to\ExamEase\backend"
 mvn spring-boot:run
 ```
 
@@ -184,7 +184,7 @@ curl http://localhost:8080/api/health
 ### Terminal 2 - frontend
 
 ```cmd
-cd "C:\Users\ishwari vijay mane\OneDrive\Documents\Default Project\ExamEase\frontend"
+cd "path\to\ExamEase\frontend"
 npm install
 npm run dev
 ```

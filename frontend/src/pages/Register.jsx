@@ -112,7 +112,7 @@ export default function Register() {
                     name="fullName"
                     value={form.fullName}
                     onChange={update}
-                    placeholder="Ishwari Vijay Mane"
+                    placeholder="Enter your full name"
                     autoComplete="name"
                     required
                   />
@@ -183,7 +183,7 @@ export default function Register() {
                   name="phone"
                   value={form.phone}
                   onChange={update}
-                  placeholder="+91 98765 43210"
+                  placeholder="10-digit mobile number"
                 />
               </label>
 
@@ -194,7 +194,7 @@ export default function Register() {
                   name="course"
                   value={form.course}
                   onChange={update}
-                  placeholder="B.E. Computer Engineering"
+                  placeholder="e.g. B.Tech CSE"
                 />
               </label>
 
